@@ -1,0 +1,10 @@
+.idea/
+data/
+uploads/
+supreme/uploads/
+**/target/
+*.mv.db
+*.trace.db
+*.lock.db
+application-local.properties
+supreme/src/main/resources/static/js/app.js-backup

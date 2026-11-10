@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report Lost Item | KingSearch</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>KINGSEARCH</h1>
+
+        <h3>National Lost Property Recovery Platform</h3>
+
+    </header>
+
+    <main id="reportContainer">
+
+
+            <section class="form-section">
+
+                <h2>Owner Information</h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Owner Name</label>
+                        <input type="text" id="ownerName">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" id="ownerPhone">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="ownerEmail">
+                    </div>
+
+                </div>
+
+            </section>
+        <section class="form-section">
+
+            <h2>General Item Information</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" id="name">
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="description">
+                </div>
+
+                <div class="form-group">
+                    <label>Location Lost</label>
+                    <input type="text" id="location">
+                </div>
+
+                <div class="form-group">
+                    <label>Date Lost</label>
+                    <input type="date" id="date">
+                </div>
+            </div>
+
+                <br><br>
+
+            <label for="serialNumber">Serial Number</label>
+            <input type="text"
+                   id="serialNumber"
+                   placeholder="Enter Serial Number">
+
+            <br><br>
+            <br><br>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Category</label>
+
+                    <select id="category" onchange="showCategoryFields()">
+
+                        <option value="">Select Item</option>
+
+                        <option value="PHONE">Phone</option>
+
+                        <option value="LAPTOP">Laptop</option>
+
+                        <option value="VEHICLE">Vehicle</option>
+
+                        <option value="DOCUMENT">Document</option>
+
+                    </select>
+
+                    <br><br>
+                    <div>
+
+                    <select id="status">
+                        <option value="">Select Status</option>
+                        <option value="Lost">Lost</option>
+                        <option value="Found">Found</option>
+                        <option value="Recovered">Recovered</option>
+                    </select>
+                    </div>
+
+
+
+
+
+        <div id="phoneFields" class="form-section" style="display:none;">
+
+            <h2>Phone Information</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <div class="form-group">
+                        <label for="imei1">IMEI 1</label>
+                        <input type="text" id="imei1" name="imei1"
+                               autocomplete="on">
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>IMEI 2 (Optional)</label>
+                        <input type="text" id="imei2">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Serial Number</label>
+                    <input type="text" id="phoneSerial">
+                </div>
+
+                <div class="form-group">
+                    <label>Brand</label>
+                    <input type="text" id="phoneBrand">
+                </div>
+
+                <div class="form-group">
+                    <label>Model</label>
+                    <input type="text" id="phoneModel">
+                </div>
+
+                <div class="form-group">
+                    <label>Colour</label>
+                    <input type="text" id="phoneColor">
+                </div>
+
+            </div>
+
+        </div>
+        <div id="laptopFields" class="form-section" style="display:none;">
+
+            <h2>Laptop Information</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Serial Number</label>
+                    <input type="text" id="laptopSerial">
+                </div>
+
+                <div class="form-group">
+                    <label>Brand</label>
+                    <input type="text" id="laptopBrand">
+                </div>
+
+                <div class="form-group">
+                    <label>Model</label>
+                    <input type="text" id="laptopModel">
+                </div>
+
+                <div class="form-group">
+                    <label>Colour</label>
+                    <input type="text" id="laptopColor">
+                </div>
+
+            </div>
+
+        </div>
+        <div id="vehicleFields" class="form-section" style="display:none;">
+
+            <h2>Vehicle Information</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Plate Number</label>
+                    <input type="text" id="plateNumber">
+                </div>
+
+                <div class="form-group">
+                    <label>Chassis Number</label>
+                    <input type="text" id="chassisNumber">
+                </div>
+
+                <div class="form-group">
+                    <label>Manufacturer</label>
+                    <input type="text" id="vehicleBrand">
+                </div>
+
+                <div class="form-group">
+                    <label>Model</label>
+                    <input type="text" id="vehicleModel">
+                </div>
+
+                <div class="form-group">
+                    <label>Colour</label>
+                    <input type="text" id="vehicleColor">
+                </div>
+
+            </div>
+
+        </div>
+
+                <div id="documentFields" class="form-section" style="display:none;">
+                    <label for="documentType">Document Type</label>
+                    <select id="documentType">
+                        <option value="">Select Document Type</option>
+                        <option value="WASSCE">WASSCE</option>
+                        <option value="NIIT Certificate">NIIT Certificate</option>
+                        <option value="Birth Certificate">Birth Certificate</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <label for="documentNumber">Certificate Number / Document Number</label>
+                    <input type="text" id="documentNumber"
+                           placeholder="Enter certificate or document number">
+
+                    <label for="candidateNumber">Candidate Number</label>
+                    <input type="text" id="candidateNumber"
+                           placeholder="Enter candidate number">
+
+
+                </div>
+        <section class="form-section">
+
+            <h2>Recovery Information</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Date Lost</label>
+                    <input type="date" id="dateLost">
+                </div>
+
+                <div class="form-group">
+                    <label>Last Known Location</label>
+                    <input type="text" id="lastLocation" placeholder="Street, City, State">
+                </div>
+
+                <div class="form-group">
+                    <label>Latitude</label>
+                    <input type="text" id="latitude" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Longitude</label>
+                    <input type="text" id="longitude" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Reward (Optional)</label>
+                    <input type="number" id="reward" placeholder="₦">
+                </div>
+
+                <div class="form-group" style="grid-column:1 / span 2;">
+                    <label>Description of Incident</label>
+
+                    <textarea id="incidentDescription"
+                              rows="5"
+                              placeholder="Describe where, when and how the item was lost..."></textarea>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="form-section">
+
+            <h2>Evidence Upload</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Item Photograph</label>
+                    <input type="file" id="itemPhoto" accept="image/*">
+                </div>
+
+                <div class="form-group">
+                    <label>Item Video (Optional)</label>
+                    <input type="file" id="itemVideo" accept="video/*">
+                </div>
+
+                <div class="form-group">
+                    <label>Proof of Ownership</label>
+                    <input type="file" id="ownershipProof" accept=".pdf,image/*">
+                </div>
+
+            </div>
+
+        </section>
+        <section class="form-section">
+
+            <button type="button" onclick="reportItem()">
+                Report Lost Item
+            </button>
+
+            <button type="reset">Clear Form</button>
+
+        </section>
+
+                <label for="image">Item Image</label>
+
+                <input
+        type="file"
+        id="image"
+        accept="image/*">
+                    <script src="../js/app.js"></script>
+
+</body>
+</html>

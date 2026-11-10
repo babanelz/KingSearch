@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Item | KingSearch</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>KINGSEARCH</h1>
+        <h3>Search Lost Items</h3>
+    </header>
+
+    <section class="form-section">
+        <label for="searchType">Search By</label>
+
+        <select id="searchType">
+            <option value="name">Name</option>
+            <option value="phone">Phone</option>
+            <option value="vehicle">Vehicle</option>
+            <option value="document">Document</option>
+        </select>
+
+        <br><br>
+        <div id="searchFields">
+
+            <!-- Name Search -->
+            <div id="nameFields">
+                <label for="searchName">Name</label>
+                <input type="text" id="searchName" placeholder="Enter item name">
+            </div>
+
+            <!-- Phone Search -->
+            <div id="phoneFields" style="display:none;">
+                <label for="searchImei1">IMEI 1</label>
+                <input type="text" id="searchImei1" placeholder="Enter IMEI 1">
+
+                <label for="searchImei2">IMEI 2</label>
+                <input type="text" id="searchImei2" placeholder="Enter IMEI 2">
+
+                <label for="searchSerial">Phone Serial Number</label>
+                <input type="text" id="searchSerial" placeholder="Enter phone serial number">
+            </div>
+
+            <!-- Vehicle Search -->
+            <div id="vehicleFields" style="display:none;">
+                <label for="searchChassis">Chassis / VIN Number</label>
+                <input type="text" id="searchChassis" placeholder="Enter chassis/VIN number">
+
+                <label for="searchPlate">Plate Number</label>
+                <input type="text" id="searchPlate" placeholder="Enter plate number">
+            </div>
+
+            <!-- Document Search -->
+            <div id="documentFields" style="display:none;">
+                <label for="searchDocumentNumber">Certificate Number / Document Number</label>
+                <input type="text" id="searchDocumentNumber"
+                       placeholder="Enter certificate/document number">
+
+                <label for="searchCandidateNumber">Candidate Number</label>
+                <input type="text" id="searchCandidateNumber"
+                       placeholder="Enter candidate number">
+            </div>
+
+        </div>
+
+        <br>
+
+        <button type="button" onclick="searchItems()">Search</button>
+
+    </section>
+
+    <section class="form-section">
+
+        <h2>Search Results</h2>
+
+        <div id="results">
+
+        </div>
+
+    </section>
+
+</div>
+
+<script src="../js/app.js"></script>
+
+</body>
+</html>

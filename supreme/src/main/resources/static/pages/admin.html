@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KingSearch Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f3f5f8;
+            color: #222;
+        }
+
+        header {
+            background: #17365d;
+            color: white;
+            padding: 22px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .admin-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        h1, h2 {
+            margin-top: 0;
+        }
+
+        button {
+            background: #17365d;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #24558b;
+        }
+
+        #message {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>KingSearch Administration</h1>
+    <p>Manage lost and found phone reports</p>
+</header>
+
+<main>
+    <section class="admin-card">
+        <h2>Reports Overview</h2>
+        <p>Review reported lost and found phones.</p>
+
+        <button type="button" id="viewReports">View Reports</button>
+        <p id="message"></p>
+
+        <div id="reportsContainer"></div>
+        <button type="button" id="backToAdmin" style="display: none;">
+            Back to Admin Overview
+        </button>
+
+    </section>
+
+
+
+    <section class="admin-card" id="reportManagementSection">
+        <h2>Report Management</h2>
+        <p>Review possible duplicate reports and suspicious submissions.</p>
+
+        <button type="button" id="loadManagementReports">
+            Load Reports for Review
+        </button>
+
+        <p id="managementMessage"></p>
+        <div id="managementReportsContainer"></div>
+    </section>
+
+
+    <section class="admin-card" id="notificationsSection">
+        <h2>Notifications</h2>
+        <p>Notifications management will be connected after we inspect the existing notification code.</p>
+    </section>
+
+</main>
+
+
+<script>
+    document.getElementById("viewReports").addEventListener("click", async function () {
+        const message = document.getElementById("message");
+        const container = document.getElementById("reportsContainer");
+        document.getElementById("reportManagementSection").style.display = "none";
+        document.getElementById("notificationsSection").style.display = "none";
+        document.getElementById("viewReports").style.display = "none";
+        document.getElementById("backToAdmin").style.display = "inline-block";
+
+        message.textContent = "Loading reports...";
+        container.replaceChildren();
+
+        try {
+            const response = await fetch("/items", {
+                method: "GET",
+                credentials: "same-origin"
+            });
+            if (!response.ok) {
+                const details = await response.text();
+                throw new Error(
+                    "HTTP " + response.status + ": " + details
+                );
+            }
+
+            const reports = await response.json();
+
+            if (!Array.isArray(reports) || reports.length === 0) {
+                message.textContent = "No reports found.";
+                document.getElementById("backToAdmin").style.display = "inline-block";
+                return;
+            }
+
+            const table = document.createElement("table");
+            table.style.width = "100%";
+            table.style.borderCollapse = "collapse";
+
+            const header = table.createTHead().insertRow();
+
+            ["ID", "Item Name", "Status", "Location"].forEach(label => {
+                const th = document.createElement("th");
+                th.textContent = label;
+                th.style.textAlign = "left";
+                th.style.padding = "10px";
+                header.appendChild(th);
+
+            });
+
+            const body = table.createTBody();
+
+            reports.forEach(item => {
+                const row = body.insertRow();
+
+                [item.id, item.name, item.status, item.location].forEach(value => {
+                    const cell = row.insertCell();
+                    cell.textContent = value == null ? "" : String(value);
+                    cell.style.padding = "10px";
+                });
+            });
+
+            container.appendChild(table);
+            document.getElementById("backToAdmin").style.display = "inline-block";
+            message.textContent = "Loaded " + reports.length + " reports.";
+        } catch (error) {
+            console.error("Loading reports failed:", error);
+            message.textContent = "Could not load reports: " + error.message;
+            document.getElementById("backToAdmin").style.display = "inline-block";
+        }
+    });
+
+        document.getElementById("backToAdmin").addEventListener("click", () => {
+        document.getElementById("reportManagementSection").style.display = "";
+        document.getElementById("notificationsSection").style.display = "";
+        document.getElementById("reportsContainer").replaceChildren();
+        document.getElementById("message").textContent = "";
+        document.getElementById("backToAdmin").style.display = "none";
+        document.getElementById("viewReports").style.display = "inline-block";
+    });
+    document.getElementById("loadManagementReports").addEventListener("click", async function () {
+        const message = document.getElementById("managementMessage");
+        const container = document.getElementById("managementReportsContainer");
+
+        message.textContent = "Loading reports...";
+        container.replaceChildren();
+
+        try {
+            const response = await fetch("/items", {
+                method: "GET",
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Server returned HTTP " + response.status);
+            }
+
+            const reports = await response.json();
+
+            if (!Array.isArray(reports) || reports.length === 0) {
+                message.textContent = "No reports available for review.";
+                return;
+            }
+
+            const table = document.createElement("table");
+            table.style.width = "100%";
+            table.style.borderCollapse = "collapse";
+
+            const header = table.createTHead().insertRow();
+
+            ["ID", "Item Name", "Status", "Location", "Possible Match"].forEach(label => {
+                const th = document.createElement("th");
+                th.textContent = label;
+                th.style.textAlign = "left";
+                th.style.padding = "8px";
+                header.appendChild(th);
+            });
+
+            const body = table.createTBody();
+
+
+            function normalize(value) {
+                return String(value || "").trim().toLowerCase();
+            }
+
+            reports.forEach(item => {
+                const row = body.insertRow();
+
+                const possibleMatch = reports.some(other => {
+                    if (other.id === item.id) return false;
+
+                    const sameName =
+                        normalize(item.name) !== "" &&
+                        normalize(item.name) === normalize(other.name);
+
+                    const sameImei =
+                        (item.imei1 && item.imei1 === other.imei1) ||
+                        (item.imei2 && item.imei2 === other.imei2) ||
+                        (item.imei1 && item.imei1 === other.imei2) ||
+                        (item.imei2 && item.imei2 === other.imei1);
+
+                    return sameName || sameImei;
+                });
+
+                [
+                    item.id,
+                    item.name,
+                    item.status,
+                    item.location,
+                    possibleMatch ? "Review possible duplicate" : "No obvious match"
+                ].forEach(value => {
+                    const cell = row.insertCell();
+                    cell.textContent = value == null ? "" : String(value);
+                    cell.style.padding = "8px";
+                });
+            });
+
+
+            container.appendChild(table);
+            message.textContent = "Loaded " + reports.length + " reports for review.";
+
+        } catch (error) {
+            console.error("Report management error:", error);
+            message.textContent = "Could not load reports: " + error.message;
+        }
+    });
+
+
+
+
+</script>
+</body>
+</html>

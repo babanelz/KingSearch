@@ -1,53 +1,69 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Item Manager</title>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>KingSearch Recovery Platform</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+
 </head>
+
 <body>
 
-<h2>Add Item</h2>
+<div class="container">
 
-<input type="text" id="name" placeholder="Item name">
-<input type="text" id="description" placeholder="Description">
-<button onclick="addItem()">Add</button>
+    <header>
 
-<h2>Items</h2>
-<ul id="itemList"></ul>
+        <h1>KINGSEARCH</h1>
 
-<script>
-    function loadItems() {
-        fetch('/items')
-            .then(res => res.json())
-            .then(data => {
-                const list = document.getElementById('itemList');
-                list.innerHTML = '';
-                data.forEach(item => {
-                    const li = document.createElement('li');
-                    li.innerHTML = item.name + " - " + item.description +
-                        " <button onclick='deleteItem(" + item.id + ")'>Delete</button>";
-                    list.appendChild(li);
-                });
-            });
-    }
+        <h3>National Lost Property Recovery Platform</h3>
 
-    function addItem() {
-        const name = document.getElementById('name').value;
-        const description = document.getElementById('description').value;
+    </header>
 
-        fetch('/items', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, description })
-        }).then(() => loadItems());
-    }
+    <div class="menu">
 
-    function deleteItem(id) {
-        fetch('/items/delete/' + id)
-            .then(() => loadItems());
-    }
+        <a href="pages/report.html" class="card">
+            📝
+            <h2>Report Lost Item</h2>
+        </a>
 
-    loadItems();
-</script>
+        <a href="pages/search.html" class="card">
+            🔍
+            <h2>Search Item</h2>
+        </a>
 
+        <a href="pages/login.html" class="card">
+            👤
+            <h2>Login</h2>
+        </a>
+
+        <a href="pages/admin.html" class="card">
+            ⚙
+            <h2>Admin</h2>
+        </a>
+
+    </div>
+
+    <section>
+
+        <h2>Latest Recoveries</h2>
+
+        <div id="latestRecoveries">
+
+            No recoveries available.
+
+        </div>
+
+    </section>
+
+</div>
+<script src="../js/app.js"></script>
 </body>
+
 </html>

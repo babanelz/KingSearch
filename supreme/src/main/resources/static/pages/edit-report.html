@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Report</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<h1>Edit Report</h1>
+
+<div class="container">
+
+    <input type="text" id="name" placeholder="Item Name"><br><br>
+
+    <textarea id="description"
+              placeholder="Description"></textarea><br><br>
+
+    <input type="text"
+           id="location"
+           placeholder="Location"><br><br>
+
+    <select id="status">
+        <option value="LOST">LOST</option>
+        <option value="FOUND">FOUND</option>
+        <option value="RETURNED">RETURNED</option>
+    </select>
+
+    <br><br>
+
+    <label for="image">Change Image</label><br>
+
+    <input type="file"
+           id="image"
+           accept="image/*">
+
+    <br><br>
+
+    <button onclick="saveChanges()">
+        Save Changes
+    </button>
+    ```
+
+</div>
+<script src="../js/edit-report.js"></script>
+</body>
+</html>
