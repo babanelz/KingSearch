@@ -42,6 +42,12 @@ public class SecurityConfig {
                                 new AntPathRequestMatcher("/items/search", "GET")
                         ).permitAll()
 
+                        // Allow device-authenticated GPS updates
+                        .requestMatchers(
+                                new AntPathRequestMatcher(
+                                        "/api/device-tracking/*/location", "POST")
+                        ).permitAll()
+
                         // Require authentication for other requests
                         .anyRequest().authenticated()
                 )
