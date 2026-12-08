@@ -8,6 +8,8 @@ import com.kingsearch.supreme.service.DeviceTrackingService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.time.Instant;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/device-tracking")
@@ -52,6 +54,34 @@ public class DeviceTrackingController {
         }
     }
 
+
+    @PostMapping("/items/{itemId}/rotate-secret")
+    public ResponseEntity<?> rotateDeviceSecret(
+            @PathVariable Long itemId,
+            HttpSession session) {
+
+        User owner = (User) session.getAttribute("loggedInUser");
+
+        if (owner == null) {
+            return ResponseEntity.status(401)
+                    .body("Please log in first");
+        }
+
+        try {
+            var credentials = trackingService.rotateDeviceSecret(
+                    itemId, owner);
+
+            return ResponseEntity.ok(credentials);
+
+        } catch (SecurityException e) {
+            return ResponseEntity.status(403).body(e.getMessage());
+
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+
+
     @PostMapping("/{deviceUuid}/location")
     public ResponseEntity<?> updateLocation(
             @PathVariable String deviceUuid,
@@ -68,14 +98,98 @@ public class DeviceTrackingController {
             );
 
             return ResponseEntity.ok(location);
-
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
 
-        } catch (RuntimeException e) {
+        } catch (SecurityException e) {
             return ResponseEntity.status(403).body(e.getMessage());
         }
     }
+
+
+    @GetMapping("/items/{itemId}/latest")
+    public ResponseEntity<?> getLatestLocation(
+            @PathVariable Long itemId,
+            HttpSession session) {
+
+        User owner = (User) session.getAttribute("loggedInUser");
+
+        if (owner == null) {
+            return ResponseEntity.status(401)
+                    .body("Please log in first");
+        }
+
+        try {
+            var latest = trackingService
+                    .getLatestLocationForOwner(itemId, owner);
+
+            if (latest.isEmpty()) {
+                return ResponseEntity.status(404)
+                        .body("No GPS location has been received yet");
+            }
+
+            DeviceLocation location = latest.get();
+
+            return ResponseEntity.ok(
+                    new LocationResponse(
+                            location.getLatitude(),
+                            location.getLongitude(),
+                            location.getAccuracyMeters(),
+                            location.getRecordedAt()
+                    )
+            );
+
+        } catch (SecurityException e) {
+            return ResponseEntity.status(403).body(e.getMessage());
+
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/items/{itemId}/history")
+    public ResponseEntity<?> getLocationHistory(
+            @PathVariable Long itemId,
+            HttpSession session) {
+
+        User owner = (User) session.getAttribute("loggedInUser");
+
+        if (owner == null) {
+            return ResponseEntity.status(401)
+                    .body("Please log in first");
+        }
+
+        try {
+            List<DeviceLocation> history =
+                    trackingService.getLocationHistoryForOwner(
+                            itemId, owner);
+
+            List<LocationResponse> result = history.stream()
+                    .map(location -> new LocationResponse(
+                            location.getLatitude(),
+                            location.getLongitude(),
+                            location.getAccuracyMeters(),
+                            location.getRecordedAt()
+                    ))
+                    .toList();
+
+            return ResponseEntity.ok(result);
+
+        } catch (SecurityException e) {
+            return ResponseEntity.status(403).body(e.getMessage());
+
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+
+    public record LocationResponse(
+            Double latitude,
+            Double longitude,
+            Double accuracyMeters,
+            Instant recordedAt
+    ) {}
+
 
     public static class RegistrationRequest {
 

@@ -95,6 +95,45 @@ public class DeviceTrackingService {
                 "deviceSecret", deviceSecret
         );
     }
+
+
+    @Transactional
+    public Map<String, String> rotateDeviceSecret(
+            Long itemId,
+            User owner) {
+
+        if (owner == null || owner.getId() == null) {
+            throw new SecurityException("Please log in first");
+        }
+
+        itemRepository.findByIdAndUserId(itemId, owner.getId())
+                .orElseThrow(() ->
+                        new SecurityException(
+                                "Item not found or you do not own this item"));
+
+        TrackedDevice device = trackedDeviceRepository
+                .findByItem_Id(itemId)
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "No tracking device registered for this item"));
+        if (!device.isTrackingEnabled()
+                || device.getConsentGrantedAt() == null
+                || device.getRevokedAt() != null) {
+            throw new SecurityException(
+                    "Tracking is not authorised");
+        }
+        String newSecret = generateDeviceSecret();
+
+        device.setSecretHash(passwordEncoder.encode(newSecret));
+        trackedDeviceRepository.save(device);
+
+        return Map.of(
+                "deviceUuid", device.getDeviceUuid(),
+                "deviceSecret", newSecret
+        );
+    }
+
+
     @Transactional
     public DeviceLocation saveLocation(
             String deviceUuid,
@@ -106,7 +145,7 @@ public class DeviceTrackingService {
         TrackedDevice device = trackedDeviceRepository
                 .findByDeviceUuid(deviceUuid)
                 .orElseThrow(() ->
-                        new RuntimeException("Tracked device not found"));
+                        new IllegalArgumentException("Tracked device not found"));
         if (deviceSecret == null ||
                 device.getSecretHash() == null ||
                 !passwordEncoder.matches(
@@ -119,7 +158,7 @@ public class DeviceTrackingService {
         if (!device.isTrackingEnabled()
                 || device.getConsentGrantedAt() == null
                 || device.getRevokedAt() != null) {
-            throw new RuntimeException(
+            throw new SecurityException(
                     "Tracking is not authorised");
         }
 
@@ -127,6 +166,14 @@ public class DeviceTrackingService {
                 || longitude == null || longitude < -180 || longitude > 180) {
             throw new IllegalArgumentException(
                     "Invalid GPS coordinates");
+        }
+
+        if (accuracyMeters != null
+                && (!Double.isFinite(accuracyMeters)
+                || accuracyMeters < 0
+                || accuracyMeters > 100000)) {
+            throw new IllegalArgumentException(
+                    "Invalid GPS accuracy value");
         }
 
         DeviceLocation location = new DeviceLocation();
@@ -143,18 +190,65 @@ public class DeviceTrackingService {
 
         return deviceLocationRepository.save(location);
     }
-
     @Transactional(readOnly = true)
-    public Optional<DeviceLocation> getLatestLocation(Long deviceId) {
+    public Optional<DeviceLocation> getLatestLocationForOwner(
+            Long itemId,
+            User owner) {
+
+        if (owner == null || owner.getId() == null) {
+            throw new SecurityException("Please log in first");
+        }
+
+        itemRepository.findByIdAndUserId(itemId, owner.getId())
+                .orElseThrow(() ->
+                        new SecurityException(
+                                "Item not found or you do not own this item"));
+
+        TrackedDevice device = trackedDeviceRepository
+                .findByItem_Id(itemId)
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "No tracking device registered for this item"));
+
+        if (!device.isTrackingEnabled()
+                || device.getConsentGrantedAt() == null
+                || device.getRevokedAt() != null) {
+            throw new SecurityException("Tracking is not authorised");
+        }
 
         return deviceLocationRepository
-                .findFirstByTrackedDevice_IdOrderByRecordedAtDesc(deviceId);
+                .findFirstByTrackedDevice_IdOrderByRecordedAtDesc(
+                        device.getId());
     }
 
     @Transactional(readOnly = true)
-    public List<DeviceLocation> getLocationHistory(Long deviceId) {
+    public List<DeviceLocation> getLocationHistoryForOwner(
+            Long itemId,
+            User owner) {
+
+        if (owner == null || owner.getId() == null) {
+            throw new SecurityException("Please log in first");
+        }
+
+        itemRepository.findByIdAndUserId(itemId, owner.getId())
+                .orElseThrow(() ->
+                        new SecurityException(
+                                "Item not found or you do not own this item"));
+
+        TrackedDevice device = trackedDeviceRepository
+                .findByItem_Id(itemId)
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "No tracking device registered for this item"));
+
+        if (!device.isTrackingEnabled()
+                || device.getConsentGrantedAt() == null
+                || device.getRevokedAt() != null) {
+            throw new SecurityException("Tracking is not authorised");
+        }
 
         return deviceLocationRepository
-                .findByTrackedDevice_IdOrderByRecordedAtDesc(deviceId);
+                .findByTrackedDevice_IdOrderByRecordedAtDesc(
+                        device.getId());
     }
 }
